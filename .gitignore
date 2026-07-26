@@ -1,0 +1,67 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+*.egg-info/
+
+# Runtime data
+*.db
+*.db-shm
+*.db-wal
+backend/data/
+data/
+uploads/
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Unused React prototype; the shipped UI is frontend/demo.html
+frontend/src/
+frontend/public/
+frontend/index.html
+frontend/package.json
+frontend/package-lock.json
+frontend/Dockerfile
+frontend/nginx.conf
+frontend/postcss.config.js
+frontend/tailwind.config.js
+frontend/tsconfig*.json
+frontend/vite.config.ts
+frontend/.env.example
+
+# Generated reports and local diagnostics
+benchmark-report.json
+test-report.md
+backend/check_db.py
+backend/test_fix.py
+
+# Historical competition implementation and internal migration notes
+legacy/
+docs/code_audit.md
+docs/migration.md
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
