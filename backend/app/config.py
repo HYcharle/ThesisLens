@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     vision_max_pages: int = 30
 
     # Database
-    database_url: str = "sqlite+aiosqlite:///./finscope.db"
+    database_url: str = "sqlite+aiosqlite:///./thesislens.db"
 
     # Redis
     redis_url: str = "redis://localhost:6379/0"
@@ -48,7 +48,7 @@ class Settings(BaseSettings):
 
     # Server
     host: str = "0.0.0.0"
-    port: int = 8000
+    port: int = 9000
     cors_origins: list[str] = ["http://localhost:3000", "http://localhost:5173"]
     ssl_verify: bool = True
 

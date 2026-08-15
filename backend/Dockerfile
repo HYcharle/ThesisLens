@@ -20,6 +20,7 @@ WORKDIR /app
 COPY backend/pyproject.toml ./pyproject.toml
 COPY backend/app/ ./app/
 COPY scripts/ ./scripts/
+COPY backend/data/thesis_lens/*.xlsx ./data/thesis_lens/
 
 # Install Python dependencies (use Tsinghua pip mirror)
 RUN pip install --no-cache-dir --upgrade pip -i https://pypi.tuna.tsinghua.edu.cn/simple \
@@ -29,11 +30,11 @@ RUN pip install --no-cache-dir --upgrade pip -i https://pypi.tuna.tsinghua.edu.c
 RUN mkdir -p /data/uploads
 
 # Expose port
-EXPOSE 8000
+EXPOSE 9000
 
 # Health check
 HEALTHCHECK --interval=10s --timeout=5s --retries=5 --start-period=15s \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" || exit 1
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:9000/health')" || exit 1
 
 # Run the API server
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "9000", "--workers", "1"]

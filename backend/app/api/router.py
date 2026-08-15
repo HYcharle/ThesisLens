@@ -11,6 +11,7 @@ from app.api.reports import router as reports_router
 from app.api.runs import router as runs_router
 from app.api.vision import router as vision_router
 from app.api.workspaces import router as workspaces_router
+from app.api.thesis_lens import router as thesis_lens_router
 
 api_router = APIRouter()
 
@@ -36,3 +37,4 @@ api_router.include_router(runs_router, prefix="/runs", tags=["runs"])
 
 # Evaluation and benchmarking
 api_router.include_router(evaluations_router, prefix="/evaluations", tags=["evaluations"])
+api_router.include_router(thesis_lens_router)

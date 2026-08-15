@@ -1,4 +1,4 @@
-"""FinScope - Financial Long-Document Research & Risk Review Agent."""
+"""ThesisLens - offline investment thesis review workspace."""
 
 from contextlib import asynccontextmanager
 
@@ -32,8 +32,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="FinScope",
-    description="Financial Long-Document Research & Risk Review Agent",
+    title="ThesisLens",
+    description="权益投资逻辑动态追踪与反证工作台（仅 XLSX 数据源）",
     version="0.1.0",
     lifespan=lifespan,
 )
@@ -49,7 +49,7 @@ app.add_middleware(
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "service": "finscope"}
+    return {"status": "ok", "service": "thesislens", "port": 9000}
 
 
 @app.get("/ready")
@@ -70,7 +70,7 @@ async def serve_frontend():
     demo_path = Path(__file__).parent.parent.parent / "frontend" / "demo.html"
     if demo_path.exists():
         return HTMLResponse(content=demo_path.read_text(encoding="utf-8"))
-    return HTMLResponse(content="<h1>FinScope API</h1><p>Visit /docs for API documentation.</p>")
+    return HTMLResponse(content="<h1>ThesisLens</h1><p>请打开工作簿研究工作台。</p>")
 
 
 # Register API routers

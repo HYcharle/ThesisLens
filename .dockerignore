@@ -13,7 +13,11 @@
 **/node_modules
 **/dist
 **/*.tsbuildinfo
-backend/data
+backend/data/*
+!backend/data/
+!backend/data/thesis_lens/
+backend/data/thesis_lens/*
+!backend/data/thesis_lens/*.xlsx
 backend/*.db*
 legacy
 benchmark-report.json

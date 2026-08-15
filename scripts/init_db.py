@@ -141,7 +141,7 @@ DEFAULT_RISK_TEMPLATES = [
 # ---------------------------------------------------------------------------
 
 DEMO_USER = {
-    "email": "demo@finscope.ai",
+    "email": "demo@three.ai",
     "username": "demo",
     "password": "demo123",
     "full_name": "Demo User",

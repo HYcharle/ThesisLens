@@ -1,4 +1,52 @@
-# FinScope
+# ThesisLens
+
+ThesisLens 是“权益投资逻辑动态追踪与反证工作台”。本次本地 Demo 已将原项目改造成工作簿闭环：所有研究事实、计算、证据和结论只来自指定 XLSX，不访问其中的 URL，也不读取其他 PDF、Word、数据库或项目文件。
+
+## 本地 ThesisLens Demo
+
+Excel 在 ThesisLens 中只作为业务流程、投资假设、指标、支持/失效条件和 Demo 材料准备参考。它不是用户上传后一次性分析的研究输入，也不会被系统直接当作事实证据。
+
+工作簿参考文件默认放在：
+
+```text
+backend/data/thesis_lens/隆基绿能_投研材料抓取与数据整理.xlsx
+```
+
+系统后台从其中提取少量参考内容，生成候选假设、指标推荐、支持/失效条件和模拟 BC 公告文本。真正的研究材料需要在 ThesisLens 页面上传：PDF、公告、财报、研报、TXT、CSV、JSON 或图片。
+
+```powershell
+conda activate sam4
+cd D:\FinScope\backend
+python -m uvicorn app.main:app --host 127.0.0.1 --port 9000
+```
+
+打开 `http://127.0.0.1:9000/`。Demo 的研究时点为 `2023-11-30`，验证区间为 `2023-12-01 至 2025-05-31`。
+
+推荐演示顺序：
+
+1. 建立隆基绿能公司研究档案。
+2. 上传初始研报、财报、公告和结构化数据；也可以用 Excel 参考条目生成演示材料对象。
+3. AI 提取候选假设，研究员点击确认、修改或删除。
+4. AI 推荐关键指标，研究员筛选指标。
+5. AI 生成支持条件和失效条件，研究员确认后开始跟踪。
+6. 点击“模拟接收 BC 项目公告”或上传新材料，查看发生了什么、影响哪条逻辑、支持/反对证据和 AI 建议。
+7. 研究员选择接受、修改、驳回或继续观察，填写理由并保存观点版本。
+
+关键 API：
+
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| `POST` | `/api/thesis-lens/company` | 建立公司研究档案 |
+| `POST` | `/api/thesis-lens/materials/upload` | 上传初始材料或新材料 |
+| `POST` | `/api/thesis-lens/candidates/generate` | AI 提取投资假设候选 |
+| `POST` | `/api/thesis-lens/candidates/{id}/confirm` | 研究员确认/修改/删除候选 |
+| `POST` | `/api/thesis-lens/theses/{id}/indicators/recommend` | 推荐关键指标 |
+| `POST` | `/api/thesis-lens/theses/{id}/conditions/confirm` | 确认支持/失效条件 |
+| `POST` | `/api/thesis-lens/events/demo` | 模拟接收 BC 项目公告 |
+| `POST` | `/api/thesis-lens/events/{id}/decision` | 保存研究员审核和观点版本 |
+| `GET` | `/api/thesis-lens/tracking` | 持续跟踪状态 |
+
+原 FinScope 的通用文档 Agent、上传和旧 API 仍保留，但 ThesisLens 页面使用独立研究工作区；Excel 参考读取与用户材料证据链隔离。
 
 FinScope 是一个面向金融研究、长文档问答和风险审查的 Agent 系统。它可以读取年报、合同、法规、表格、扫描件和截图，在同一会话中完成文档解析、证据检索、数值复算、联网研究、引用核验与风险结论生成。
 
@@ -112,6 +160,24 @@ finscope/
 
 ## 快速开始：默认工作台
 
+### Windows + Conda（`sam4`）
+
+本地工作区使用已有的 Conda 环境 `sam4`：
+
+```powershell
+conda activate sam4
+cd D:\FinScope\backend
+python -m pip install -e ".[dev]"
+Copy-Item ..\.env.example ..\.env
+# 编辑 ..\.env，运行 Agent 查询前填写 MODEL_API_KEY。
+python ..\scripts\init_db.py
+python ..\scripts\import_sample_data.py
+python -m uvicorn app.main:app --host 127.0.0.1 --port 9000
+```
+
+打开 `http://127.0.0.1:9000`。初始化会创建演示账号
+`demo@three.ai` / `demo123`；公开部署前请修改或删除该账号。
+
 默认工作台不需要安装 Node.js 依赖。
 
 ### 1. 安装后端
@@ -173,7 +239,7 @@ python ../scripts/import_sample_data.py
 初始化脚本会创建演示账号：
 
 ```text
-邮箱：demo@finscope.ai
+  邮箱：demo@three.ai
 密码：demo123
 ```
 
@@ -216,8 +282,8 @@ docker compose exec backend python scripts/import_sample_data.py
 
 访问：
 
-- 工作台：http://localhost:8000
-- Swagger：http://localhost:8000/docs
+- 工作台：http://localhost:9000
+- Swagger：http://localhost:9000/docs
 
 停止服务：
 

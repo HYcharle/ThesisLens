@@ -192,7 +192,7 @@ async def main():
     if success_count > 0:
         print(f"\nDocuments are now ready for querying. You can:")
         print(f"  1. Start the API server: uvicorn app.main:app --reload")
-        print(f"  2. Login with demo@finscope.ai / demo123")
+        print(f"  2. Login with demo@three.ai / demo123")
         print(f"  3. Open the workspace '{workspace.name}' and start a research run")
 
     print("\n" + "=" * 60)

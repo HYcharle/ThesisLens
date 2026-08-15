@@ -7,6 +7,8 @@ and returns structured results with pages, text, and metadata.
 from __future__ import annotations
 
 import logging
+import csv
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -326,6 +328,67 @@ def parse_txt(file_path: Path) -> ParseResult:
     return result
 
 
+def parse_csv(file_path: Path) -> ParseResult:
+    """Parse a UTF-8/GB18030 CSV as structured research material."""
+    result = ParseResult(parser_used="csv")
+    raw = file_path.read_bytes()
+    text = None
+    for encoding in ("utf-8-sig", "gb18030", "utf-8"):
+        try:
+            text = raw.decode(encoding)
+            result.metadata["encoding"] = encoding
+            break
+        except UnicodeDecodeError:
+            continue
+    text = text or raw.decode("utf-8", errors="replace")
+    rows = list(csv.reader(text.splitlines()))
+    lines = [" | ".join(cell.strip() for cell in row) for row in rows if any(cell.strip() for cell in row)]
+    result.full_text = "\n".join(lines)
+    result.pages = [ParsedPage(pdf_page_index=0, text=result.full_text, char_count=len(result.full_text))]
+    result.total_pages = 1
+    result.metadata["row_count"] = len(rows)
+    if rows:
+        headers = [cell.strip() or f"列{i + 1}" for i, cell in enumerate(rows[0])]
+        result.metadata["structured_rows"] = [
+            {
+                "row_number": row_number,
+                "values": {
+                    headers[i]: (row[i].strip() if i < len(row) else "")
+                    for i in range(len(headers))
+                },
+                "raw": " | ".join(cell.strip() for cell in row),
+            }
+            for row_number, row in enumerate(rows[1:], start=2)
+            if any(cell.strip() for cell in row)
+        ]
+    return result
+
+
+def parse_json(file_path: Path) -> ParseResult:
+    """Parse JSON structured data while preserving an auditable text view."""
+    result = ParseResult(parser_used="json")
+    raw = file_path.read_bytes()
+    text = None
+    for encoding in ("utf-8-sig", "gb18030", "utf-8"):
+        try:
+            text = raw.decode(encoding)
+            result.metadata["encoding"] = encoding
+            break
+        except UnicodeDecodeError:
+            continue
+    try:
+        payload = json.loads(text or "")
+        normalized = json.dumps(payload, ensure_ascii=False, indent=2)
+    except (TypeError, ValueError):
+        normalized = text or ""
+        result.warnings.append("JSON 无法完整解析，已按文本保留，需研究员核验。")
+    result.full_text = normalized
+    result.pages = [ParsedPage(pdf_page_index=0, text=normalized, char_count=len(normalized))]
+    result.total_pages = 1
+    result.metadata["line_count"] = len(normalized.splitlines())
+    return result
+
+
 # ---------------------------------------------------------------------------
 # HTML Parser
 # ---------------------------------------------------------------------------
@@ -443,6 +506,8 @@ PARSER_REGISTRY: dict[str, Any] = {
     ".docx": parse_docx,
     ".xlsx": parse_xlsx,
     ".txt": parse_txt,
+    ".csv": parse_csv,
+    ".json": parse_json,
     ".html": parse_html,
     ".htm": parse_html,
     ".png": parse_image,

@@ -21,9 +21,31 @@ venv/
 *.db
 *.db-shm
 *.db-wal
-backend/data/
-data/
+backend/data/*
+!backend/data/thesis_lens/
+backend/data/thesis_lens/*
+!backend/data/thesis_lens/*.xlsx
+/data/
 uploads/
+
+# Local caches, generated workbooks and personal presentation artifacts
+.cache/
+.codex/
+node_modules/
+ppt_build/
+workbook_inspect/
+ThesisLens_Demo_Longji/
+*.pptx
+*.pptx.inspect.ndjson
+*.docx
+*.pdf
+*.mp4
+export_longji_demo_csv.mjs
+inspect_*.py
+inspect_*.mjs
+make_industry_pdf.py
+verify_*.py
+write_longji_demo_readme.py
 
 # Frontend dependencies and build output
 frontend/node_modules/
@@ -51,6 +73,7 @@ frontend/.env.example
 # Generated reports and local diagnostics
 benchmark-report.json
 test-report.md
+*.log
 backend/check_db.py
 backend/test_fix.py
 
